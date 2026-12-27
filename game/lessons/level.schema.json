@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChineseProseLandscapeLevel",
+  "description": "Data contract for the reusable K-12 Chinese prose/landscape appreciation master template. Local Ollama (qwen4-35b-a3b) only needs to output a JSON object matching this schema to stamp out a brand-new offline lesson game.",
+  "type": "object",
+  "required": ["id", "title", "author", "textbook", "subtitle", "coreWord", "coreMeaning", "palette", "spots", "wordCraft", "contrasts", "synthesisQuiz"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "author": { "type": "string" },
+    "textbook": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "coreWord": { "type": "string", "description": "文眼 (1-4 chars)" },
+    "coreMeaning": { "type": "string" },
+    "palette": {
+      "type": "object",
+      "properties": {
+        "skyTop": { "type": "string" },
+        "skyBottom": { "type": "string" },
+        "paper": { "type": "string" },
+        "ink": { "type": "string" },
+        "accent": { "type": "string" },
+        "accentWarm": { "type": "string" },
+        "water": { "type": "string" }
+      }
+    },
+    "spots": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "x", "y", "angle", "sense", "quote", "note", "mood"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "x": { "type": "number", "minimum": 0.08, "maximum": 0.92 },
+          "y": { "type": "number", "minimum": 0.18, "maximum": 0.85 },
+          "angle": { "type": "string" },
+          "sense": { "type": "string" },
+          "quote": { "type": "string" },
+          "note": { "type": "string" },
+          "mood": { "type": "string", "enum": ["sun", "cradle", "snow", "water"] }
+        }
+      }
+    },
+    "wordCraft": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "before", "after", "rhetoric", "mood", "options"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "before": { "type": "string" },
+          "after": { "type": "string" },
+          "rhetoric": { "type": "string" },
+          "mood": { "type": "string", "enum": ["sun", "cradle", "snow", "water"] },
+          "options": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["word", "isBest", "feedback", "effect"],
+              "properties": {
+                "word": { "type": "string" },
+                "isBest": { "type": "boolean" },
+                "feedback": { "type": "string" },
+                "effect": { "type": "string", "enum": ["vivid", "flat", "wrong"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contrasts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["id", "city", "trait", "isJinan", "detail", "icon"],
+        "properties": {
+          "id": { "type": "string" },
+          "city": { "type": "string" },
+          "trait": { "type": "string" },
+          "isJinan": { "type": "boolean" },
+          "detail": { "type": "string" },
+          "icon": { "type": "string" }
+        }
+      }
+    },
+    "synthesisQuiz": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["question", "options", "answerIndex", "explanation"],
+        "properties": {
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "answerIndex": { "type": "integer" },
+          "explanation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

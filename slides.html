@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>课件 · 济南的冬天</title>
+<style>
+  :root {
+    --paper: #f7f1e3;
+    --card: rgba(255, 252, 245, 0.96);
+    --ink: #223039;
+    --ink-soft: #52616a;
+    --jade: #2b6b64;
+    --jade-soft: #dfece9;
+    --cinnabar: #b84a39;
+    --gold: #c9973e;
+    --border: rgba(34, 48, 57, 0.14);
+    --serif: "Source Han Serif SC", "Noto Serif SC", "STSong", "Songti SC", "SimSun", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: linear-gradient(180deg, #dde6e8 0%, #f5efe1 62%, #e6dfd0 100%);
+    color: var(--ink);
+    font-family: var(--sans);
+  }
+  .wrap {
+    height: 100%; display: flex; flex-direction: column;
+    padding: 18px 28px 16px; gap: 12px;
+  }
+  .slide-stage {
+    flex: 1; min-height: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 14px 36px rgba(34,48,57,0.10);
+    padding: 28px 36px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide-stage::after {
+    content: ""; position: absolute; right: -40px; top: -40px;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,151,62,0.16), transparent 70%);
+    pointer-events: none;
+  }
+  .slide-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--jade); font-weight: 700; letter-spacing: 0.06em;
+  }
+  .pill {
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--jade-soft); color: var(--jade);
+  }
+  .pill.warm { background: rgba(184,74,57,0.12); color: var(--cinnabar); }
+  .slide-body {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px;
+    padding: 8px 0; max-width: 82%;
+  }
+  .slide-title {
+    font-family: var(--serif); font-size: 32px; font-weight: 700; color: var(--ink);
+    line-height: 1.25;
+  }
+  .quote {
+    font-family: var(--serif); font-size: 18px; line-height: 1.7;
+    padding: 12px 16px; border-left: 4px solid var(--cinnabar);
+    background: rgba(247,241,227,0.75); border-radius: 0 12px 12px 0;
+  }
+  .bullets {
+    list-style: none; display: flex; flex-direction: column; gap: 10px;
+    font-size: 16px; line-height: 1.65; color: var(--ink);
+  }
+  .bullets li {
+    padding-left: 22px; position: relative;
+  }
+  .bullets li::before {
+    content: "●"; position: absolute; left: 0; top: 0;
+    color: var(--jade); font-size: 11px; line-height: 2.3;
+  }
+  .bullets strong { color: var(--cinnabar); }
+  .script-bar {
+    padding: 11px 16px; border-radius: 12px;
+    background: #f3ede0; border: 1px dashed rgba(34,48,57,0.18);
+    font-size: 13.5px; line-height: 1.6; color: var(--ink-soft);
+    display: flex; align-items: center; gap: 12px; max-width: 82%;
+  }
+  .speak-btn {
+    flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--jade); background: #fff; color: var(--jade);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .speak-btn:hover { background: var(--jade-soft); }
+
+  /* 随堂小测验样式 */
+  .quiz-box { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+  .q-opt {
+    padding: 11px 15px; border-radius: 12px; cursor: pointer;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: 15px; text-align: left; color: var(--ink);
+    transition: all 0.2s ease;
+  }
+  .q-opt:hover { border-color: var(--jade); }
+  .q-opt.ok { background: var(--jade-soft); border-color: var(--jade); color: #1b4b45; font-weight: 700; }
+  .q-opt.no { background: rgba(184,74,57,0.10); border-color: var(--cinnabar); color: #7e2b20; }
+  .q-exp { font-size: 13.5px; color: var(--jade); margin-top: 4px; line-height: 1.55; }
+
+  /* 底部翻页栏（右侧预留小狐狸学伴安全区） */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding-right: 165px;
+  }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 999px;
+    background: rgba(34,48,57,0.18); cursor: pointer; transition: all 0.2s ease;
+  }
+  .dot.active { width: 22px; background: var(--jade); }
+  .btn {
+    padding: 9px 20px; border-radius: 999px;
+    border: 1px solid var(--border); background: #fff;
+    color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--jade-soft); border-color: var(--jade); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary {
+    background: linear-gradient(135deg, #2b6b64, #1e4d49);
+    color: #fbf7ed; border: none;
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="slide-stage">
+    <div class="slide-meta">
+      <span class="pill" id="s-tag">导读导入</span>
+      <span class="pill warm" id="s-num">第 1 / 6 页</span>
+    </div>
+    <div class="slide-body" id="s-body"></div>
+    <div class="script-bar">
+      <button class="speak-btn" id="speak-btn">🔊 朗读讲稿</button>
+      <span id="s-script"></span>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev-btn">← 上一页</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn primary" id="next-btn">下一页 →</button>
+  </div>
+</div>
+
+<script>
+const SLIDES = [
+  {
+    tag: "第 1 幕 · 情境导入",
+    title: "济南的冬天 · 老舍",
+    quote: "对于一个在北平住惯的人，像我，冬天要是不刮风，便觉得是奇迹；济南的冬天是没有风声的。",
+    bullets: [
+      "作者 <strong>老舍</strong>（舒庆春），“人民艺术家”，语言亲切温润、充满生活气息。",
+      "本课文眼：<strong>“温晴”</strong>——不凛冽、不阴霾、不燥热。",
+      "学习目标：赏析写景顺序、品味炼字与拟人比喻、体会作者对济南的热爱。"
+    ],
+    script: "同学们好！北方的冬天往往寒风呼啸，但老舍笔下的济南冬天却像一块温暖的玉。今天我们一起跟着小狐狸书灵，抓出全文最核心的两个字——温晴。",
+    mood: "wave"
+  },
+  {
+    tag: "第 2 幕 · 对比锁眼",
+    title: "三组对比，突出“响晴”宝地",
+    bullets: [
+      "<strong>北平的冬天</strong>：刮风呼啸 → 反衬济南“没有风声”。",
+      "<strong>伦敦的冬天</strong>：重雾阴霾 → 反衬济南“响晴”。",
+      "<strong>热带地方</strong>：日光毒烈 → 反衬济南“温晴慈善”。",
+      "结论：济南的冬天在北中国的冬天里，真得算个<strong>宝地</strong>。"
+    ],
+    script: "老舍没有一上来就夸济南暖和，而是请出北平、伦敦和热带当“背景板”，三组对比一放，济南无风温晴的好立刻立住了！",
+    mood: "idle"
+  },
+  {
+    tag: "第 3 幕 · 山景画卷",
+    title: "小摇篮似的围山 & 薄雪小山",
+    quote: "山尖全白了，给蓝天镶上一道银边。山坡上，有的地方雪厚点儿，有的地方草色还露着……好像穿上一件带水纹的花衣。",
+    bullets: [
+      "<strong>观察顺序（空间）</strong>：从上到下——矮松 → 山尖 → 山坡 → 山腰。",
+      "<strong>炼字“镶”</strong>：精准勾勒薄雪沿山脊贴合蓝天的精致轮廓。",
+      "<strong>比喻“带水纹的花衣”</strong>：写出小雪与暗黄草色交错的灵动美。"
+    ],
+    script: "闭上眼想一想，白雪和暗黄的草色交织在山坡上，太阳一照仿佛还会晃动，这就是老舍“带水纹的花衣”最绝的地方。",
+    mood: "think"
+  },
+  {
+    tag: "第 4 幕 · 水景灵韵",
+    title: "澄清冒热气的“蓝水晶”",
+    quote: "天儿越晴，水藻越绿，就凭这些绿的精神，水也不忍得冻上。",
+    bullets: [
+      "<strong>“冒”字传神</strong>：写出水温的暖意与冬日源源不断的生机。",
+      "<strong>拟人“不忍得”</strong>：赋予绿水以温柔灵性，呼应全文“温晴”主旨。",
+      "<strong>收束“这就是冬天的济南”</strong>：落脚在古城本身，余韵悠长。"
+    ],
+    script: "水都不忍心冻上，还要把绿色的水藻和蓝天映在一起，像一块空灵的蓝水晶。读到这里，是不是觉得济南的冬天特别可爱？",
+    mood: "idle"
+  },
+  {
+    tag: "第 5 幕 · 随堂检测",
+    title: "小测验：品味老舍炼字",
+    quiz: {
+      question: "“树尖上顶着一髻儿白花……山坡上（  ）着点雪，好像是日本看护妇。”括号里老舍原词是？",
+      options: ["A. 压", "B. 卧", "C. 盖"],
+      answer: 1,
+      explanation: "“卧”字采用拟人，写出小村庄在暖阳薄雪中安静酣睡的温情姿态；“压”太沉重，“盖”太笼统。"
+    },
+    script: "考考你！点一个你觉得最传神的字，看看小狐狸书灵会不会为你欢呼吧！",
+    mood: "think"
+  },
+  {
+    tag: "第 6 幕 · 闯关巩固",
+    title: "准备好走进会动的水墨画卷了吗？",
+    bullets: [
+      "接下来切换到顶部 <strong>「② 水墨闯关游戏」</strong> 标签。",
+      "你将亲手完成：<strong>4处寻踪 → 炼字实时变画 → 对比锁眼领勋章</strong>。",
+      "通关后会自动把成绩保存在本地，不会上传任何个人隐私。"
+    ],
+    script: "课件部分学完啦！快点右上角的「水墨闯关游戏」，去亲手点亮济南的四处冬景，赢取「温晴」通关勋章吧！",
+    mood: "cheer"
+  }
+];
+
+let idx = 0;
+let quizAnswered = false;
+
+function notifyParent(type, payload = {}) {
+  try { window.parent.postMessage({ source: "openmaic-slides", type, ...payload }, "*"); } catch (_) {}
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function speakCurrent() {
+  if (!("speechSynthesis" in window)) {
+    alert("当前浏览器不支持原生离线语音朗读（正式版将使用本地 VoxCPM 预生成配音）。");
+    return;
+  }
+  stopSpeech();
+  const u = new SpeechSynthesisUtterance(SLIDES[idx].script);
+  u.lang = "zh-CN"; u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+  notifyParent("speak", { text: SLIDES[idx].script });
+}
+
+function renderSlide() {
+  stopSpeech();
+  const s = SLIDES[idx];
+  document.getElementById("s-tag").textContent = s.tag;
+  document.getElementById("s-num").textContent = `第 ${idx + 1} / ${SLIDES.length} 页`;
+  document.getElementById("s-script").textContent = s.script;
+
+  const body = document.getElementById("s-body");
+  let html = `<h1 class="slide-title">${s.title}</h1>`;
+  if (s.quote) html += `<div class="quote">“${s.quote}”</div>`;
+  if (s.bullets) {
+    html += `<ul class="bullets">${s.bullets.map(b => `<li>${b}</li>`).join("")}</ul>`;
+  }
+  if (s.quiz) {
+    html += `<div style="font-size:16.5px;font-weight:700;margin-top:4px;">${s.quiz.question}</div>`;
+    html += `<div class="quiz-box">${s.quiz.options.map((o, i) => `<button class="q-opt" data-i="${i}">${o}</button>`).join("")}</div>`;
+    html += `<div class="q-exp" id="q-exp" style="display:none;"></div>`;
+  }
+  body.innerHTML = html;
+
+  if (s.quiz) {
+    quizAnswered = false;
+    body.querySelectorAll(".q-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const pick = Number(btn.dataset.i);
+        const ok = pick === s.quiz.answer;
+        btn.classList.add(ok ? "ok" : "no");
+        if (!ok) body.querySelectorAll(".q-opt")[s.quiz.answer].classList.add("ok");
+        const exp = document.getElementById("q-exp");
+        exp.style.display = "block";
+        exp.textContent = (ok ? "✅ 答对了！" : "💡 再体味一下：") + s.quiz.explanation;
+        notifyParent(ok ? "quiz-correct" : "quiz-wrong", { explanation: s.quiz.explanation });
+      });
+    });
+  }
+
+  document.getElementById("prev-btn").disabled = idx === 0;
+  const nextBtn = document.getElementById("next-btn");
+  nextBtn.textContent = idx === SLIDES.length - 1 ? "进入水墨闯关游戏 →" : "下一页 →";
+
+  const dots = document.getElementById("dots");
+  dots.innerHTML = SLIDES.map((_, i) => `<span class="dot ${i === idx ? "active" : ""}" data-i="${i}"></span>`).join("");
+  dots.querySelectorAll(".dot").forEach(d => d.addEventListener("click", () => { idx = Number(d.dataset.i); renderSlide(); }));
+
+  notifyParent("slide-change", { index: idx, mood: s.mood });
+}
+
+document.getElementById("prev-btn").addEventListener("click", () => { if (idx > 0) { idx--; renderSlide(); } });
+document.getElementById("next-btn").addEventListener("click", () => {
+  if (idx < SLIDES.length - 1) { idx++; renderSlide(); }
+  else { notifyParent("open-game"); }
+});
+document.getElementById("speak-btn").addEventListener("click", speakCurrent);
+
+renderSlide();
+</script>
+</body>
+</html>
