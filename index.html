@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>水墨文心 · 济南的冬天（K12 离线互动课堂 + 动态小狐狸学伴演示）</title>
+<title>济南的冬天 · 完整 OpenMAIC 离线互动课堂 + 桌宠小狐狸</title>
 <style>
   :root {
     --ink: #223039;
@@ -16,6 +16,7 @@
     --border: rgba(34, 48, 57, 0.14);
     --serif: "Source Han Serif SC", "Noto Serif SC", "STSong", "Songti SC", "SimSun", serif;
     --sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --fox-scale: 1;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; font-family: var(--sans); color: var(--ink); background: var(--paper); }
@@ -23,7 +24,7 @@
   .topbar {
     height: 54px; padding: 0 16px;
     background: var(--card); border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
     position: relative; z-index: 40;
   }
   .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -44,11 +45,11 @@
   }
   .mode-tab.active { background: var(--jade); color: #fbf7ed; box-shadow: 0 4px 12px rgba(43,107,100,0.24); }
 
-  .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .pill-btn {
     font-size: 12px; font-weight: 600; color: var(--ink);
     background: #fff; border: 1px solid var(--border);
-    padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
   }
   .pill-btn:hover { background: var(--jade-soft); border-color: var(--jade); }
   .pill-btn.muted { background: rgba(184,74,57,0.1); border-color: rgba(184,74,57,0.35); color: var(--cinnabar); }
@@ -57,13 +58,30 @@
   iframe.lesson-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: var(--paper); }
   iframe.lesson-frame.hidden { display: none; }
 
-  /* 右下角动态小狐狸学伴：默认静默不抢老师声音 */
-  .mascot-widget {
-    position: fixed; right: 16px; bottom: 58px; z-index: 60;
-    display: flex; flex-direction: column; align-items: flex-end;
-    pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+  /* 桌宠设置面板 */
+  .settings-panel {
+    display: none; position: fixed; top: 62px; right: 16px; z-index: 80;
+    width: 268px; background: rgba(251, 247, 237, 0.98);
+    border: 1.5px solid rgba(43,107,100,0.28); border-radius: 16px;
+    padding: 14px 16px; box-shadow: 0 14px 32px rgba(34,48,57,0.18);
+    font-size: 12.5px; color: var(--ink);
   }
-  .mascot-widget.hidden { opacity: 0; transform: translateY(18px); }
+  .settings-panel.open { display: block; }
+  .sp-title { font-weight: 700; font-size: 13px; color: var(--jade); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .sp-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .sp-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .sp-slider { width: 100%; accent-color: var(--jade); cursor: pointer; }
+  .sp-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* 桌宠小狐狸：支持任意拖动 + 比例缩放 + 默认静默不抢虞老师声音 */
+  .mascot-widget {
+    position: fixed; right: 18px; bottom: 68px; z-index: 60;
+    display: flex; flex-direction: column; align-items: flex-end;
+    pointer-events: none; transition: opacity 0.22s ease;
+    touch-action: none;
+  }
+  .mascot-widget.dragging { transition: none; cursor: grabbing; }
+  .mascot-widget.hidden { opacity: 0; pointer-events: none; }
   .mascot-widget > * { pointer-events: auto; }
 
   .bubble {
@@ -105,12 +123,14 @@
   .b-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; font-size: 10px; color: var(--ink-soft); }
 
   .fox-btn {
-    background: transparent; border: none; cursor: pointer; padding: 0;
+    background: transparent; border: none; cursor: grab; padding: 0;
     filter: drop-shadow(0 10px 18px rgba(34,48,57,0.20));
+    user-select: none; -webkit-user-drag: none;
   }
-  .fox-img { width: 108px; height: auto; display: block; }
+  .fox-btn:active { cursor: grabbing; }
+  .fox-img { width: calc(104px * var(--fox-scale, 1)); height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     .brand-sub { display: none; }
     .mode-tab { padding: 5px 10px; font-size: 11.5px; }
   }
@@ -121,24 +141,43 @@
     <div class="top-left">
       <div class="seal">语</div>
       <div class="brand-text">
-        <span class="brand-title">水墨文心 · 济南的冬天（体验版）</span>
-        <span class="brand-sub">统编版七年级语文 · 动态小狐狸书灵 + 互动母版</span>
+        <span class="brand-title">02_济南的冬天 · OpenMAIC 完整导出版</span>
+        <span class="brand-sub">统编版七年级语文上册 · 原生虞老师语音 + 桌宠小狐狸</span>
       </div>
     </div>
 
     <div class="mode-tabs">
-      <button class="mode-tab active" id="tab-slides">① 精讲课件演示</button>
+      <button class="mode-tab active" id="tab-class">① 正式互动课（虞老师）</button>
       <button class="mode-tab" id="tab-game">② 水墨闯关游戏</button>
     </div>
 
     <div class="top-right">
       <button class="pill-btn" id="fox-voice-btn">🔊 狐狸音开</button>
+      <button class="pill-btn" id="settings-btn">⚙ 设置</button>
       <button class="pill-btn" id="toggle-fox-btn">隐藏小狐狸</button>
     </div>
   </header>
 
+  <div class="settings-panel" id="settings-panel">
+    <div class="sp-title">
+      <span>小狐狸桌宠设置</span>
+      <button class="mini-icon-btn" id="sp-close-btn">关闭</button>
+    </div>
+    <div class="sp-row">
+      <div class="sp-label"><span>显示比例大小</span><strong id="scale-val">100%</strong></div>
+      <input type="range" class="sp-slider" id="fox-scale-slider" min="50" max="200" step="5" value="100" />
+    </div>
+    <div class="sp-row" style="margin-bottom:8px;">
+      <div class="sp-label"><span>移动位置</span><span>按住小狐狸自由拖动</span></div>
+    </div>
+    <div class="sp-btns">
+      <button class="mini-icon-btn" id="reset-pos-btn">重置位置</button>
+      <button class="mini-icon-btn" id="reset-scale-btn">恢复100%</button>
+    </div>
+  </div>
+
   <main class="stage">
-    <iframe class="lesson-frame" id="frame-slides" src="slides.html"></iframe>
+    <iframe class="lesson-frame" id="frame-class" src="lesson/classroom.html" allow="autoplay"></iframe>
     <iframe class="lesson-frame hidden" id="frame-game" src="game/index.html"></iframe>
   </main>
 
@@ -160,12 +199,12 @@
       <div id="fox-text">暖洋洋的冬日开始啦！抓出老舍笔下最关键的两个字——「温晴」～</div>
       <div class="faq-chips" id="faq-chips"></div>
       <div class="b-footer">
-        <span>静默保护：仅点击发声</span>
+        <span>按住我可自由拖动 · 仅点击发声</span>
         <span id="fox-progress-tag">已探索 0 条</span>
       </div>
     </div>
-    <button class="fox-btn" id="fox-btn" title="点我展开小狐狸伴学（默认静默）">
-      <img class="fox-img" id="fox-img" src="shared/mascots/fox_idle.webp" alt="小狐狸书灵学伴" />
+    <button class="fox-btn" id="fox-btn" title="拖动改变位置 / 点击展开伴学（默认静默不抢虞老师声音）">
+      <img class="fox-img" id="fox-img" src="shared/mascots/fox_idle.webp" alt="小狐狸书灵桌宠" />
     </button>
   </aside>
 
@@ -173,10 +212,10 @@
 
 <script src="shared/fox_knowledge.js"></script>
 <script>
-const INFO = (window.FOX_KNOWLEDGE && window.FOX_KNOWLEDGE["g7_up_02_济南的冬天"]);
-const tabSlides = document.getElementById("tab-slides");
+const INFO = window.FOX_KNOWLEDGE["g7_up_02_济南的冬天"];
+const tabClass = document.getElementById("tab-class");
 const tabGame = document.getElementById("tab-game");
-const frameSlides = document.getElementById("frame-slides");
+const frameClass = document.getElementById("frame-class");
 const frameGame = document.getElementById("frame-game");
 const foxBtn = document.getElementById("fox-btn");
 const foxImg = document.getElementById("fox-img");
@@ -189,6 +228,7 @@ const toggleFoxBtn = document.getElementById("toggle-fox-btn");
 const mascotWidget = document.getElementById("mascot-widget");
 const chipsEl = document.getElementById("faq-chips");
 const foxProgressTag = document.getElementById("fox-progress-tag");
+const settingsPanel = document.getElementById("settings-panel");
 
 let currentStage = "intro";
 let tipCursor = 0;
@@ -197,12 +237,9 @@ const viewedTips = new Set(JSON.parse(localStorage.getItem("fox_demo_tips") || "
 
 function setFoxVisual(action = "idle") {
   const valid = ["idle", "wave", "think", "cheer", "encourage"];
-  const act = valid.includes(action) ? action : "idle";
-  foxImg.src = `shared/mascots/fox_${act}.webp`;
+  foxImg.src = `shared/mascots/fox_${valid.includes(action) ? action : "idle"}.webp`;
 }
-
 function stopFoxAudio() { foxAudio.pause(); foxAudio.currentTime = 0; }
-
 function updateMuteUI() {
   foxVoiceBtn.textContent = foxMuted ? "🔇 狐狸音关" : "🔊 狐狸音开";
   foxVoiceBtn.classList.toggle("muted", foxMuted);
@@ -210,7 +247,6 @@ function updateMuteUI() {
   bubbleMuteBtn.classList.toggle("active", foxMuted);
   if (foxMuted) stopFoxAudio();
 }
-
 function playFoxClip(clipName, text, anim = "wave") {
   foxText.textContent = text;
   setFoxVisual(anim);
@@ -221,13 +257,11 @@ function playFoxClip(clipName, text, anim = "wave") {
   foxAudio.onended = () => setFoxVisual("idle");
   foxAudio.play().catch(() => {});
 }
-
 function markViewed(id) {
   viewedTips.add(id);
   localStorage.setItem("fox_demo_tips", JSON.stringify([...viewedTips]));
   foxProgressTag.textContent = `已探索 ${viewedTips.size} 条`;
 }
-
 function renderChips() {
   chipsEl.innerHTML = "";
   INFO.chips.forEach((c) => {
@@ -236,37 +270,99 @@ function renderChips() {
     b.textContent = c.label;
     b.addEventListener("click", () => {
       markViewed(c.label);
-      const anim = c.clip === "fox_cheer" ? "cheer" : c.clip === "fox_quiz_prompt" ? "think" : "wave";
-      playFoxClip(c.clip, c.text, anim);
+      playFoxClip(c.clip, c.text, c.clip === "fox_cheer" ? "cheer" : c.clip === "fox_quiz_prompt" ? "think" : "wave");
     });
     chipsEl.appendChild(b);
   });
 }
-
 function setStage(stage, speak = false) {
   currentStage = stage;
   document.querySelectorAll(".stage-pill").forEach((p) => p.classList.toggle("active", p.dataset.stage === stage));
   const clipMap = { intro: "fox_stage_intro", mid: "fox_stage_mid", end: "fox_stage_end" };
   const animMap = { intro: "wave", mid: "think", end: "cheer" };
-  if (speak) {
-    markViewed(`stage:${stage}`);
-    playFoxClip(clipMap[stage], INFO.stages[stage], animMap[stage]);
-  } else {
-    foxText.textContent = INFO.stages[stage];
-  }
+  if (speak) { markViewed(`stage:${stage}`); playFoxClip(clipMap[stage], INFO.stages[stage], animMap[stage]); }
+  else { foxText.textContent = INFO.stages[stage]; }
+}
+function tryAutoDetectSlideStage() {
+  try {
+    const doc = frameClass.contentDocument;
+    if (!doc || !doc.body) return;
+    const m = (doc.body.innerText || "").match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+    if (!m) return;
+    const ratio = parseInt(m[1], 10) / parseInt(m[2], 10);
+    const det = ratio <= 0.3 ? "intro" : ratio <= 0.75 ? "mid" : "end";
+    if (det !== currentStage) {
+      currentStage = det;
+      document.querySelectorAll(".stage-pill").forEach((p) => p.classList.toggle("active", p.dataset.stage === det));
+    }
+  } catch (_) {}
 }
 
+// 桌宠拖拽 + 缩放（持久化到 localStorage）
+let isDragging = false, dragMoved = false, dragStartX = 0, dragStartY = 0, origLeft = 0, origTop = 0;
+function applyFoxScale(pct) {
+  const clamped = Math.max(50, Math.min(200, Number(pct) || 100));
+  document.documentElement.style.setProperty("--fox-scale", (clamped / 100).toFixed(2));
+  document.getElementById("fox-scale-slider").value = clamped;
+  document.getElementById("scale-val").textContent = `${clamped}%`;
+  localStorage.setItem("fox_pet_scale", String(clamped));
+}
+function applyFoxPos(left, top) {
+  const rect = mascotWidget.getBoundingClientRect();
+  const l = Math.max(0, Math.min(Math.max(0, window.innerWidth - rect.width), left));
+  const t = Math.max(54, Math.min(Math.max(54, window.innerHeight - rect.height), top));
+  mascotWidget.style.right = "auto";
+  mascotWidget.style.bottom = "auto";
+  mascotWidget.style.left = `${l}px`;
+  mascotWidget.style.top = `${t}px`;
+  localStorage.setItem("fox_pet_pos", JSON.stringify({ left: l, top: t }));
+}
+function resetFoxPos() {
+  mascotWidget.style.left = "";
+  mascotWidget.style.top = "";
+  mascotWidget.style.right = "18px";
+  mascotWidget.style.bottom = "68px";
+  localStorage.removeItem("fox_pet_pos");
+}
+
+foxBtn.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 && e.pointerType === "mouse") return;
+  isDragging = true; dragMoved = false;
+  dragStartX = e.clientX; dragStartY = e.clientY;
+  const r = mascotWidget.getBoundingClientRect();
+  origLeft = r.left; origTop = r.top;
+  mascotWidget.classList.add("dragging");
+  foxBtn.setPointerCapture(e.pointerId);
+});
+foxBtn.addEventListener("pointermove", (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+  if (Math.hypot(dx, dy) > 5) dragMoved = true;
+  if (dragMoved) applyFoxPos(origLeft + dx, origTop + dy);
+});
+foxBtn.addEventListener("pointerup", () => {
+  if (!isDragging) return;
+  isDragging = false;
+  mascotWidget.classList.remove("dragging");
+  if (dragMoved) return;
+  if (foxBubble.classList.contains("open")) { stopFoxAudio(); setFoxVisual("idle"); foxBubble.classList.remove("open"); return; }
+  tryAutoDetectSlideStage();
+  const clipByStage = { intro: "fox_greet", mid: "fox_stage_mid", end: "fox_stage_end" };
+  const textByStage = { intro: INFO.greet, mid: INFO.stages.mid, end: INFO.stages.end };
+  const animByStage = { intro: "wave", mid: "think", end: "cheer" };
+  playFoxClip(clipByStage[currentStage], textByStage[currentStage], animByStage[currentStage]);
+});
+
 function switchTab(mode) {
-  const isSlides = mode === "slides";
-  tabSlides.classList.toggle("active", isSlides);
-  tabGame.classList.toggle("active", !isSlides);
-  frameSlides.classList.toggle("hidden", !isSlides);
-  frameGame.classList.toggle("hidden", isSlides);
+  const isClass = mode === "class";
+  tabClass.classList.toggle("active", isClass);
+  tabGame.classList.toggle("active", !isClass);
+  frameClass.classList.toggle("hidden", !isClass);
+  frameGame.classList.toggle("hidden", isClass);
   stopFoxAudio();
   setFoxVisual("idle");
 }
-
-tabSlides.addEventListener("click", () => switchTab("slides"));
+tabClass.addEventListener("click", () => switchTab("class"));
 tabGame.addEventListener("click", () => switchTab("game"));
 foxVoiceBtn.addEventListener("click", () => { foxMuted = !foxMuted; localStorage.setItem("fox_voice_muted", foxMuted ? "1" : "0"); updateMuteUI(); });
 bubbleMuteBtn.addEventListener("click", () => { foxMuted = !foxMuted; localStorage.setItem("fox_voice_muted", foxMuted ? "1" : "0"); updateMuteUI(); });
@@ -277,16 +373,13 @@ toggleFoxBtn.addEventListener("click", () => {
   if (hide) { stopFoxAudio(); foxBubble.classList.remove("open"); }
   toggleFoxBtn.textContent = hide ? "召唤小狐狸" : "隐藏小狐狸";
 });
-foxBtn.addEventListener("click", () => {
-  if (foxBubble.classList.contains("open")) { stopFoxAudio(); setFoxVisual("idle"); foxBubble.classList.remove("open"); return; }
-  const clipByStage = { intro: "fox_greet", mid: "fox_stage_mid", end: "fox_stage_end" };
-  const textByStage = { intro: INFO.greet, mid: INFO.stages.mid, end: INFO.stages.end };
-  const animByStage = { intro: "wave", mid: "think", end: "cheer" };
-  playFoxClip(clipByStage[currentStage], textByStage[currentStage], animByStage[currentStage]);
-});
-foxBtn.addEventListener("mouseenter", () => { if (!foxBubble.classList.contains("open")) setFoxVisual("wave"); });
-foxBtn.addEventListener("mouseleave", () => { if (!foxBubble.classList.contains("open") && foxAudio.paused) setFoxVisual("idle"); });
-
+document.getElementById("settings-btn").addEventListener("click", () => settingsPanel.classList.toggle("open"));
+document.getElementById("sp-close-btn").addEventListener("click", () => settingsPanel.classList.remove("open"));
+document.getElementById("fox-scale-slider").addEventListener("input", (e) => applyFoxScale(e.target.value));
+document.getElementById("reset-scale-btn").addEventListener("click", () => applyFoxScale(100));
+document.getElementById("reset-pos-btn").addEventListener("click", resetFoxPos);
+foxBtn.addEventListener("mouseenter", () => { if (!foxBubble.classList.contains("open") && !isDragging) setFoxVisual("wave"); });
+foxBtn.addEventListener("mouseleave", () => { if (!foxBubble.classList.contains("open") && foxAudio.paused && !isDragging) setFoxVisual("idle"); });
 document.querySelectorAll(".stage-pill").forEach((p) => p.addEventListener("click", () => setStage(p.dataset.stage, true)));
 document.getElementById("bubble-next-btn").addEventListener("click", () => {
   const c = INFO.chips[tipCursor % INFO.chips.length];
@@ -295,17 +388,17 @@ document.getElementById("bubble-next-btn").addEventListener("click", () => {
   playFoxClip(c.clip, c.text, c.clip === "fox_cheer" ? "cheer" : "think");
 });
 
-window.addEventListener("message", (ev) => {
-  const d = ev.data || {};
-  if (d.source !== "openmaic-slides") return;
-  if (d.type === "open-game") switchTab("game");
-  if (d.type === "quiz-correct") setFoxVisual("cheer");
-  if (d.type === "quiz-wrong") setFoxVisual("encourage");
-});
-
 updateMuteUI();
 renderChips();
 foxProgressTag.textContent = `已探索 ${viewedTips.size} 条`;
+const savedScale = localStorage.getItem("fox_pet_scale");
+if (savedScale) applyFoxScale(savedScale);
+try {
+  const savedPos = JSON.parse(localStorage.getItem("fox_pet_pos") || "null");
+  if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
+    requestAnimationFrame(() => applyFoxPos(savedPos.left, savedPos.top));
+  }
+} catch (_) {}
 </script>
 </body>
 </html>
